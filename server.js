@@ -85,6 +85,33 @@ function requireAuth(req) {
   return auth === `Bearer ${API_KEY}` || req.headers['x-api-key'] === API_KEY;
 }
 
+function parseFetchOptionsFromQuery(reqUrl) {
+  const url = reqUrl.searchParams.get('url');
+  if (!url) {
+    throw new Error('Missing url query parameter.');
+  }
+
+  const options = { url };
+  const keys = [
+    'waitUntil',
+    'selector',
+    'timeoutMs',
+    'locale',
+    'userAgent',
+    'width',
+    'height'
+  ];
+
+  for (const key of keys) {
+    const value = reqUrl.searchParams.get(key);
+    if (value !== null && value !== '') {
+      options[key] = value;
+    }
+  }
+
+  return options;
+}
+
 async function fetchWithBrowser(options) {
   const targetUrl = normalizeTargetUrl(options.url);
   const timeoutMs = Math.min(Number(options.timeoutMs || DEFAULT_TIMEOUT_MS), 120000);
@@ -138,8 +165,8 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    if (req.method !== 'POST' || reqUrl.pathname !== '/fetch') {
-      sendJson(res, 404, { ok: false, error: 'Use POST /fetch.' });
+    if (reqUrl.pathname !== '/fetch' || !['GET', 'POST'].includes(req.method)) {
+      sendJson(res, 404, { ok: false, error: 'Use GET or POST /fetch.' });
       return;
     }
 
@@ -148,8 +175,9 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    const body = await readJsonBody(req);
-    const result = await fetchWithBrowser(body);
+    const options =
+      req.method === 'GET' ? parseFetchOptionsFromQuery(reqUrl) : await readJsonBody(req);
+    const result = await fetchWithBrowser(options);
     sendJson(res, result.ok ? 200 : 502, result);
   } catch (error) {
     sendJson(res, 400, { ok: false, error: error.message || 'Request failed.' });

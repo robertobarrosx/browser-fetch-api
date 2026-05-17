@@ -24,7 +24,7 @@ Com chave e hosts permitidos:
 
 ```powershell
 $env:FETCH_API_KEY="troque-esta-chave"
-$env:ALLOWED_HOSTS="www.cifraclub.com.br,cifraclub.com.br"
+$env:ALLOWED_HOSTS="example.com,www.example.org"
 $env:PORT="8788"
 npm start
 ```
@@ -33,18 +33,27 @@ No Linux:
 
 ```bash
 FETCH_API_KEY="troque-esta-chave" \
-ALLOWED_HOSTS="www.cifraclub.com.br,cifraclub.com.br" \
+ALLOWED_HOSTS="example.com,www.example.org" \
 PORT=8788 \
 npm start
 ```
 
 ## Usar
 
+GET (parametros na query):
+
+```powershell
+curl.exe "http://127.0.0.1:8788/fetch?url=https://example.com/&waitUntil=networkidle" `
+  -H "authorization: Bearer troque-esta-chave"
+```
+
+POST (JSON no body):
+
 ```powershell
 curl.exe -X POST "http://127.0.0.1:8788/fetch" `
   -H "content-type: application/json" `
   -H "authorization: Bearer troque-esta-chave" `
-  --data "{\"url\":\"https://www.cifraclub.com.br/overview/\",\"waitUntil\":\"networkidle\"}"
+  --data "{\"url\":\"https://example.com/\",\"waitUntil\":\"networkidle\"}"
 ```
 
 Resposta:
@@ -53,14 +62,14 @@ Resposta:
 {
   "ok": true,
   "status": 200,
-  "url": "https://www.cifraclub.com.br/overview/",
-  "title": "Overview - Cifra Club",
+  "url": "https://example.com/",
+  "title": "Example Domain",
   "html": "<!DOCTYPE html>...",
   "truncated": false
 }
 ```
 
-## Opcoes do POST /fetch
+## Opcoes do GET/POST /fetch
 
 - `url`: obrigatorio.
 - `waitUntil`: `domcontentloaded`, `load` ou `networkidle`.
