@@ -1,0 +1,20 @@
+{
+  "name": "browser-fetch-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Small CloakBrowser-based page fetch API for server-side browser rendering.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "install-browser": "npx cloakbrowser install"
+  },
+  "dependencies": {
+    "cloakbrowser": "^0.3.28",
+    "dotenv": "^16.5.0",
+    "playwright-core": "^1.53.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
